@@ -1,30 +1,31 @@
-# Documentación de Análisis y Diseño: Mejora 1
+# Documentación de Análisis y Diseño: Mejora 1 (Respuesta del receptor)
 
-## 1. Descripción del problema que resuelve la mejora
-En el código original, el sistema presenta una comunicación unidireccional donde el emisor envía un mensaje cada 3 segundos sin saber si llega a su destino. El receptor solo muestra por consola lo que recibe. La mejora resuelve esta falta de confirmación bidireccional implementando un "acuse de recibo", permitiendo que el emisor sepa certeramente que su mensaje fue recibido y procesado.
+## 1. Identificación de agentes y responsabilidades
+En esta mejora participan los dos agentes principales del sistema, cuyas responsabilidades se han visto modificadas para soportar la bidireccionalidad:
+* **Agente Emisor:** Originalmente, su único rol era generar y despachar mensajes. Con esta mejora, adquiere la nueva responsabilidad de actuar como **oyente activo**. Ahora debe procesar confirmaciones asíncronas para validar que la información que emite llega a su destino.
+* **Agente Receptor:** Originalmente su rol era de consumidor pasivo (recibir y mostrar). Ahora asume la responsabilidad de **notificador**. Tras procesar un mensaje entrante, tiene el deber de extraer el identificador del remitente y construir un nuevo mensaje de respuesta para notificar el éxito de su tarea.
 
-## 2. Identificación y descripción de los agentes involucrados
-* **Agente Receptor:** Se encarga de escuchar los mensajes entrantes con un timeout de 10 segundos. Su comportamiento se ha modificado para que, inmediatamente después de procesar el mensaje y mostrarlo por consola, genere y envíe un mensaje de respuesta al remitente original (`msg.sender`).
-* **Agente Emisor:** Originalmente se limitaba a enviar mensajes mediante un `PeriodicBehaviour`. Se le ha añadido una nueva capacidad de escucha pasiva y continua para capturar las confirmaciones asíncronas que lleguen desde el receptor.
+## 2. Especificación de mensajes y performativas
+La comunicación pasa de ser unidireccional a un intercambio de solicitud-respuesta.
+* **Mensaje de Emisión (Emisor $\rightarrow$ Receptor):** * **Performativa:** `inform`.
+    * **Contenido:** Texto con un contador ("Mensaje #X").
+    * **Justificación FIPA-ACL:** Según el estándar FIPA, `inform` es la performativa correcta para que un agente comunique un hecho a otro agente, asumiendo que el hecho es verdadero.
+* **Mensaje de Respuesta (Receptor $\rightarrow$ Emisor):**
+    * **Performativa:** `confirm`.
+    * **Contenido:** "Mensaje recibido y procesado correctamente."
+    * **Justificación FIPA-ACL:** Se elige `confirm` porque el receptor está confirmando al emisor que una proposición (la recepción y procesamiento del mensaje previo) es verdadera y se ha completado con éxito.
 
-## 3. Behaviours utilizados y justificación
-
-| Agente | Behaviour | Tipo | Justificación                                                                                                                                                                                                      |
-| :--- | :--- | :--- |:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Emisor** | `EnviarMensajeBehaviour` | `PeriodicBehaviour` | Ya existente en el código base. Se mantiene para emitir el mensaje inicial periódicamente (cada 3 segundos).                                                                                                       |
-| **Emisor** | `RecibirConfirmacionBehaviour` | `CyclicBehaviour` | **Nuevo.** El emisor necesita estar constantemente escuchando en segundo plano las posibles respuestas asíncronas del receptor, de forma concurrente y sin bloquear el envío periódico de los mensajes originales. |
-| **Receptor** | `RecibirMensajeBehaviour` | `CyclicBehaviour` | Ya existente en el código base. Se mantiene, pero se amplía su lógica interna para instanciar y enviar el mensaje de respuesta (`confirm`) dentro del mismo ciclo de recepción.                                    |
-
-## 4. Mensajes intercambiados y performativas
-* **Mensaje Original de ida:** Utiliza la performativa `inform`. El emisor lo usa para comunicar un dato o hecho (en este caso, el contador secuencial).
-* **Mensaje de Confirmación de vuelta:** Utiliza la performativa `confirm`. Generado por el receptor y dirigido al `msg.sender` original para asegurar al emisor que la información anterior fue recibida exitosamente.
-
-## 5. Diagrama de Interacción (Secuencia)
+## 3. Diagramas de interacción
+El siguiente flujo representa la interacción síncrona/asíncrona entre los agentes:
 
 
 
-**Flujo de la secuencia:**
-1. `AgenteEmisor` (vía `EnviarMensajeBehaviour`) -> Envía mensaje (performativa: **inform**) -> `AgenteReceptor`.
-2. `AgenteReceptor` (vía `RecibirMensajeBehaviour`) -> Detecta el mensaje, lo procesa y lo muestra por consola.
-3. `AgenteReceptor` -> Envía mensaje de respuesta (performativa: **confirm**) -> `AgenteEmisor` (utilizando la dirección `msg.sender`).
-4. `AgenteEmisor` (vía `RecibirConfirmacionBehaviour`) -> Detecta la confirmación asíncrona y muestra el acuse de recibo por pantalla.
+**Secuencia lógica de comunicación:**
+1.  `Agente Emisor` emite mensaje FIPA-ACL con performativa `inform` al buzón del `Agente Receptor`.
+2.  `Agente Receptor` intercepta el mensaje, lo lee y lo imprime por su consola local.
+3.  `Agente Receptor` extrae la dirección origen mediante `msg.sender` y emite un nuevo mensaje FIPA-ACL con performativa `confirm` hacia dicha dirección.
+4.  `Agente Emisor`, que está escuchando en segundo plano, recibe el mensaje, valida que su performativa sea `confirm` y lo registra por consola.
+
+## 4. Justificación de decisiones de diseño
+* **Elección de Behaviours en el Emisor:** Se mantiene el `PeriodicBehaviour` original para el envío, ya que su naturaleza es emitir cada *X* segundos independientemente de otros eventos. Para la recepción de la confirmación, se introduce un `CyclicBehaviour`. Se justifica esta decisión porque las respuestas de red pueden sufrir latencia (son asíncronas); un comportamiento cíclico permite al emisor escuchar en segundo plano de forma continua sin bloquear el hilo principal ni retrasar el envío del siguiente mensaje.
+* **Estrategia de enrutamiento:** Se ha utilizado la propiedad dinámica `msg.sender` del mensaje recibido. Esto hace que el receptor sea un componente altamente reutilizable, capaz de responder a cualquier agente que le hable, mejorando el desacoplamiento del sistema.
