@@ -27,6 +27,8 @@ El flujo ahora incluye un ciclo repetitivo hasta N-1, y una rama divergente para
 6. Receptor ejecuta self.stop()
 7. Emisor recibe (cancel) y ejecuta self.stop()
 
+![Diagrama de secuencia](./imagenes/diagrama3.svg)
+
 ## 4. Justificación de decisiones de diseño
 
 Para la implementación de esta mejora, se han tomado varias decisiones arquitectónicas fundamentadas en las buenas prácticas de los sistemas multiagente:

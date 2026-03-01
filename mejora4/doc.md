@@ -29,6 +29,8 @@ A continuación se detalla la nueva arquitectura de tres agentes y el flujo de l
 7. `Receptor` envía una copia descriptiva de su respuesta al `Logger`.
 8. `Logger` recibe la copia de la respuesta y añade una línea a `log.txt`.
 
+![Diagrama de secuencia](./imagenes/diagrama4.svg)
+
 ## 4. Justificación de decisiones de diseño
 * **Estrategia de Enrutamiento al Logger:** Se evaluó la opción de que el `Receptor` actuara recibiendo los mensajes del emisor y reenviándolos al Logger junto con sus propias respuestas. Se descartó en favor de una **estrategia descentralizada**: cada agente es responsable de notificar al Logger de sus propias acciones salientes. 
   * *Justificación:* Esto evita sobrecargar al agente receptor con tareas que no son de su dominio y garantiza que, si el receptor falla, el Logger al menos registrará el intento de envío del emisor.

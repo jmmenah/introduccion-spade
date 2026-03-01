@@ -26,6 +26,8 @@ El siguiente flujo representa la interacción síncrona/asíncrona entre los age
 3.  `Agente Receptor` extrae la dirección origen mediante `msg.sender` y emite un nuevo mensaje FIPA-ACL con performativa `confirm` hacia dicha dirección.
 4.  `Agente Emisor`, que está escuchando en segundo plano, recibe el mensaje, valida que su performativa sea `confirm` y lo registra por consola.
 
+![Diagrama de secuencia](./imagenes/diagrama1.svg)
+
 ## 4. Justificación de decisiones de diseño
 * **Elección de Behaviours en el Emisor:** Se mantiene el `PeriodicBehaviour` original para el envío, ya que su naturaleza es emitir cada *X* segundos independientemente de otros eventos. Para la recepción de la confirmación, se introduce un `CyclicBehaviour`. Se justifica esta decisión porque las respuestas de red pueden sufrir latencia (son asíncronas); un comportamiento cíclico permite al emisor escuchar en segundo plano de forma continua sin bloquear el hilo principal ni retrasar el envío del siguiente mensaje.
 * **Estrategia de enrutamiento:** Se ha utilizado la propiedad dinámica `msg.sender` del mensaje recibido. Esto hace que el receptor sea un componente altamente reutilizable, capaz de responder a cualquier agente que le hable, mejorando el desacoplamiento del sistema.

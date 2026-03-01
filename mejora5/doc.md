@@ -27,6 +27,8 @@ El flujo completo incluye validación de estado, consulta a la KB y auditoría t
 5. `Emisor` recibe la respuesta filtrada por Templates.
 6. Si `Emisor` recibe `cancel`, se detiene (`self.stop()`).
 
+![Diagrama de secuencia](./imagenes/diagrama5.svg)
+
 ## 4. Justificación de decisiones de diseño
 * **Uso de Templates Combinados:** En el `AgenteEmisor`, se implementa con un Template compuesto mediante el operador lógico OR (`template_inform | template_failure | template_cancel`). 
     * * Justificación: * Libera al programador de procesar mensajes basura; el behaviour de escucha solo se activará ante respuestas válidas del protocolo FIPA o ante la orden crítica de terminación del sistema.

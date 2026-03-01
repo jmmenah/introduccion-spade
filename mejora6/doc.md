@@ -16,6 +16,8 @@ El sistema ahora opera en dos capas de red diferentes de forma concurrente: la c
 * **Controlador (`dashboard_controller`):** Método asíncrono que intercepta la petición HTTP, lee el diccionario `self.stats` del agente Monitor, y lo inyecta en una plantilla HTML para renderizar la vista.
 * **Refresco:** La interfaz web implementará un refresco automático (vía etiqueta `<meta http-equiv="refresh">`) o peticiones asíncronas para actualizar los datos en tiempo real sin intervención del usuario.
 
+![Diagrama de componentes](./imagenes/diagrama6.svg)
+
 ## 3. Diseño de la Interfaz de Usuario
 El Dashboard se ha diseña con estática muy limpia. 
 El panel consta de 3 secciones principales:
