@@ -12,7 +12,7 @@ El sistema requiere el servidor XMPP nativo de SPADE (`spade run`).
 * `main.py`: Script principal que orquesta la creación, inicio y parada de los agentes.
 * `emisor.py`: Agente encargado de iniciar la comunicación y enviar datos.
 * `receptor.py`: Agente encargado de escuchar, procesar y responder.
-* `logger.py`: Agente de auditoría que registra los eventos de la red (introducido en la Mejora 4).
+* `logger.py`: Agente de auditoría y monitorización que registra los eventos de la red e interfaz web (introducido en la Mejora 4, ampliado en la Mejora 6).
 
 ### 2. Mejoras Implementadas
 
@@ -35,3 +35,13 @@ El sistema requiere el servidor XMPP nativo de SPADE (`spade run`).
   * **Objetivo:** Integración de un agente de infraestructura (logger) para registrar el tráfico del sistema en un archivo de texto plano.
   * **Performativas FIPA-ACL:** `inform` (con metadato `"log_type": "audit"`).
   * **Conceptos clave:** Sistemas multiagente (SMA) de >2 agentes, operaciones I/O en Python (`open("log.txt", "a")`), estrategia descentralizada.
+
+* **[Mejora 5 — Protocolo pregunta-respuesta (⭐⭐⭐ Difícil)](./mejora5/doc.md)**
+  * **Objetivo:** Transformación del sistema a un modelo cliente-servidor para consultas sobre una Base de Conocimiento (diccionario).
+  * **Performativas FIPA-ACL:** `query-if` (consulta), `inform` (respuesta exitosa), `failure` (respuesta fallida).
+  * **Conceptos clave:** *FIPA Query Interaction Protocol*, filtrado de mensajes mediante plantillas lógicas (`Template() | Template()`), estructuras de datos para bases de conocimiento.
+
+* **[Mejora 6 — Interfaz web personalizada (⭐⭐⭐ Difícil)](./mejora6/doc.md)**
+  * **Objetivo:** Desarrollo de un panel de monitorización web (Dashboard) en tiempo real para visualizar el estado de los agentes y sus métricas.
+  * **Protocolos y herramientas:** HTTP, HTML/CSS integrado, SPADE Web Server (`aiohttp`).
+  * **Conceptos clave:** Exposición de estado interno a través de rutas web (`self.web.app.router.add_get`), renderizado asíncrono de vistas, coexistencia del servidor web en el bucle de eventos asíncrono.

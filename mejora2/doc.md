@@ -28,6 +28,8 @@ El flujo de comunicación es el mismo que en la Mejora 1, pero la estructura del
 5.  `Agente Receptor` lee `msg`.
 6.  `Agente Receptor` extrae `msg.body` y `msg.get_metadata("timestamp")` mostrándolos estructurados en consola.
 
+![Diagrama de secuencia](./imagenes/diagrama2.svg)
+
 ## 4. Justificación de decisiones de diseño
 * **Uso del estándar ISO 8601:** Se decidió utilizar el formato `YYYY-MM-DDTHH:MM:SS` (mediante `strftime("%Y-%m-%dT%H:%M:%S")`) en lugar de formatos locales (como DD/MM/YYYY). Se justifica porque el estándar ISO 8601 es el formato universalmente aceptado en ingeniería de software para el intercambio de fechas, evitando ambigüedades de localización si el emisor y el receptor estuvieran en diferentes zonas geográficas o configuraciones de sistema.
 * **Redundancia:** Se ha decidido incluir la fecha tanto en el texto del mensaje (`body`) como en una etiqueta propia (`msg.set_metadata`). De este modo tanto cualquier persona (que lee el cuerpo) como los agentes (que procesan los metadatos) pueden acceder a la información temporal sin necesidad de parsing adicional, mejorando la robustez y flexibilidad del sistema.
