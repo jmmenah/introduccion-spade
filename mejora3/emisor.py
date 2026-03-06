@@ -7,10 +7,11 @@ from datetime import datetime
 class AgenteEmisor(Agent):
     """Agente que envía mensajes periódicos y escucha órdenes de parada."""
 
-    def __init__(self, jid, password, receptor_jid):
+    def __init__(self, jid, password, receptor_jid, shutdown_event=None):
         super().__init__(jid, password)
         self.receptor_jid = receptor_jid
         self.contador = 0
+        self.shutdown_event = shutdown_event
 
     class EnviarMensajeBehaviour(PeriodicBehaviour):
         async def run(self):
@@ -41,13 +42,13 @@ class AgenteEmisor(Agent):
                     print(f"\n[EMISOR] ALERTA DE SISTEMA: Recibida orden de {msg.sender}")
                     print(f"         Motivo: {msg.body}")
                     print("[EMISOR] Deteniendo agente de forma ordenada...")
+                    if self.agent.shutdown_event is not None:
+                        self.agent.shutdown_event.set()
                     await self.agent.stop()
                 # --- FIN MEJORA 3 ---
 
     async def setup(self):
         print(f"[EMISOR] Agente {self.jid} iniciado")
-        self.web.start(hostname="localhost", port=10001)
-        print("[EMISOR] Web: http://localhost:10001/spade")
 
         # Iniciar escucha primero
         recv_behaviour = self.RecibirConfirmacionBehaviour()

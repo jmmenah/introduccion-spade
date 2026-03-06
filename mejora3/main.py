@@ -28,7 +28,6 @@ Uso:
     (Presionar Ctrl+C para detener el sistema)
 """
 
-import spade
 import asyncio
 from emisor import AgenteEmisor
 from receptor import AgenteReceptor
@@ -49,20 +48,20 @@ RECEPTOR_PASS = "password_receptor"
 async def main():
     """Función principal que inicia el sistema multiagente."""
 
+    shutdown_event = asyncio.Event()
+
     # Crear agentes
     receptor = AgenteReceptor(RECEPTOR_JID, RECEPTOR_PASS)
-    emisor = AgenteEmisor(EMISOR_JID, EMISOR_PASS, RECEPTOR_JID)
+    emisor = AgenteEmisor(EMISOR_JID, EMISOR_PASS, RECEPTOR_JID, shutdown_event)
 
     # Iniciar receptor primero (debe estar escuchando)
     await receptor.start()
     await emisor.start()
 
-
-    print("Sistema activo. Presiona Ctrl+C para detener.")
+    print("Sistema activo. Se cerrará al recibir 'cancel' o con Ctrl+C.")
 
     try:
-        while True:
-            await asyncio.sleep(1)
+        await shutdown_event.wait()
     except KeyboardInterrupt:
         print("Deteniendo agentes...")
 
@@ -73,4 +72,4 @@ async def main():
 if __name__ == "__main__":
     # IMPORTANTE: el servidor XMPP debe estar ejecutándose
     # previamente con el comando: spade run
-    spade.run(main())
+    asyncio.run(main())

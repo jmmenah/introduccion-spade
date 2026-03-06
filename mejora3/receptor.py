@@ -51,8 +51,6 @@ class AgenteReceptor(Agent):
 
     async def setup(self):
         print(f"[RECEPTOR] Agente {self.jid} iniciado")
-        self.web.start(hostname="localhost", port=10002)
-        print("[RECEPTOR] Web: http://localhost:10002/spade")
 
         behaviour = self.RecibirMensajeBehaviour()
         self.add_behaviour(behaviour)
